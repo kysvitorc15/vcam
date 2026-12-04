@@ -1,0 +1,23 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ldid dpkg
+      - run: git clone --recursive https://github.com/theos/theos.git $HOME/theos
+      - name: Build
+        run: |
+          unzip -q vcam17-theos-project.zip
+          cd vcam17
+          export THEOS=$HOME/theos
+          make package FINALPACKAGE=1
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "build-${{ github.run_number }}" vcam17/packages/*.deb --title "VCam17 build ${{ github.run_number }}" --notes "deb"
