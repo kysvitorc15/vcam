@@ -6,10 +6,17 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: brew install ldid dpkg
+      - name: Prepare packaging tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          command -v ldid || brew install ldid
+          command -v dpkg-deb || brew install dpkg
+          command -v ldid
+          dpkg-deb --version
       - run: git clone --recursive https://github.com/theos/theos.git $HOME/theos
       - name: Build
         run: |
@@ -21,3 +28,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release create "build-${{ github.run_number }}" vcam17/packages/*.deb --title "VCam17 build ${{ github.run_number }}" --notes "deb"
+
