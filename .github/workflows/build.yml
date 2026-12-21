@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Prepare packaging tools
@@ -24,6 +24,12 @@ jobs:
           cd vcam17
           export THEOS=$HOME/theos
           make package FINALPACKAGE=1
+      - name: Upload DEB
+        uses: actions/upload-artifact@v4
+        with:
+          name: vcam17-deb
+          path: vcam17/packages/*.deb
+          if-no-files-found: error
       - name: Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
