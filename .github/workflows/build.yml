@@ -6,15 +6,22 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - name: Prepare packaging tools
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
-          command -v ldid || brew install ldid
-          command -v dpkg-deb || brew install dpkg
+          if ! command -v ldid >/dev/null 2>&1; then
+            if brew list --versions openssl@1.1 >/dev/null 2>&1; then
+              brew unlink openssl@1.1
+            fi
+            brew install ldid || command -v ldid
+          fi
+          if ! command -v dpkg-deb >/dev/null 2>&1; then
+            brew install dpkg || command -v dpkg-deb
+          fi
           command -v ldid
           dpkg-deb --version
       - run: git clone --recursive https://github.com/theos/theos.git $HOME/theos
