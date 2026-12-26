@@ -6,7 +6,11 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-26-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26, macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - name: Prepare packaging tools
@@ -34,11 +38,11 @@ jobs:
       - name: Upload DEB
         uses: actions/upload-artifact@v4
         with:
-          name: vcam17-deb
+          name: vcam17-deb-${{ matrix.runner }}
           path: vcam17/packages/*.deb
           if-no-files-found: error
       - name: Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "build-${{ github.run_number }}" vcam17/packages/*.deb --title "VCam17 build ${{ github.run_number }}" --notes "deb"
+        run: gh release create "build-${{ github.run_number }}-${{ matrix.runner }}" vcam17/packages/*.deb --title "VCam17 build ${{ github.run_number }} (${{ matrix.runner }})" --notes "deb"
 
